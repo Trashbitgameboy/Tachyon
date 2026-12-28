@@ -410,6 +410,7 @@ const toJson = visits => JSON.stringify(
 );
 
 const actions = {
+  wrapped() { openWrapped(); },
   csv() {
     const lines = shown.map(visit => [new Date(visit.t).toLocaleString("sv-SE"), visit.title, visit.url].map(Tree.cell).join(";"));
     download("tachyon-verlauf.csv", "text/csv", `\uFEFF${["Zeit;Titel;Adresse", ...lines].join("\r\n")}`);
@@ -422,9 +423,220 @@ const actions = {
   },
 };
 
+/* ---------- Jahresrückblick (Wrapped) ---------- */
+
+const PERSONAS = {
+  nightOwl: ["personaNightOwl", "personaNightOwlDesc"],
+  earlyBird: ["personaEarlyBird", "personaEarlyBirdDesc"],
+  weekendSurfer: ["personaWeekendSurfer", "personaWeekendSurferDesc"],
+  regular: ["personaRegular", "personaRegularDesc"],
+  explorer: ["personaExplorer", "personaExplorerDesc"],
+  balanced: ["personaBalanced", "personaBalancedDesc"],
+};
+
+let lastWrapped = null;
+const wrappedDialog = $("wrapped");
+
+function filterForWrapped(rawVisits) {
+  const out = [];
+  for (const visit of rawVisits) {
+    const raw = Tree.split(visit.url);
+    const grouped = Tree.split(visit.url, treeOpts);
+    const text = `${raw.host}/${raw.parts.join("/")} ${visit.url} ${visit.title}`.toLowerCase();
+    const matchInput = { host: raw.host, parts: raw.parts, text };
+    if (ignored(matchInput)) continue;
+    if (view.safe === "sfw" && explicit(matchInput)) continue;
+    out.push({ ...visit, host: grouped.host });
+  }
+  return out;
+}
+
+async function renderWrapped(year) {
+  const from = +new Date(year, 0, 1), to = +new Date(year + 1, 0, 1);
+  const firstYear = first === null ? year : new Date(first).getFullYear();
+  const [rawVisits, prevKeys] = await Promise.all([
+    DB.range(from, to),
+    year > firstYear ? DB.keysInRange(+new Date(year - 1, 0, 1), from) : Promise.resolve(null),
+  ]);
+  let prevHosts = null;
+  if (prevKeys?.length) {
+    prevHosts = new Set();
+    for (const [, url] of prevKeys) prevHosts.add(Tree.split(url, treeOpts).host);
+  }
+  const visits = filterForWrapped(rawVisits);
+  const stats = Wrapped.analyze(visits, year, prevHosts);
+  lastWrapped = stats;
+  $("wrapped-png").disabled = !stats.total;
+
+  if (!stats.total) {
+    $("wrapped-body").innerHTML = `<p class="empty">${esc(t("wrappedEmpty"))}</p>`;
+    return;
+  }
+
+  const [pTitleKey, pDescKey] = PERSONAS[stats.persona] ?? PERSONAS.balanced;
+  const maxSite = stats.topSites[0]?.count || 1;
+  const maxMonth = Math.max(1, ...stats.months);
+  const maxWeekday = Math.max(1, ...stats.weekdays);
+  const maxHour = Math.max(1, ...stats.hours);
+  const monthShort = t("monthsShort").split(",");
+  const weekdays = t("weekdays").split(",");
+  const monthFull = i => f(new Date(year, i, 1), { month: "long" });
+  const pct = share => `${Math.round(share * 100)}%`;
+
+  const topSitesHtml = stats.topSites.map((s, idx) => `
+    <button class="w-rank" data-w-site="${esc(s.host)}" style="--n:${Settings.hue(s.host)}">
+      <span class="pos">${idx + 1}.</span>
+      ${icon(s.sampleUrl)}
+      <span class="name">${esc(s.host)}</span>
+      <span class="val">${number(s.count)} · ${pct(s.share)}</span>
+      <span class="w-bar-wrap"><span class="w-bar" style="width:${Math.max(4, Math.round((s.count / maxSite) * 100))}%"></span></span>
+    </button>`).join("");
+
+  const monthsHtml = stats.months.map((n, i) => `
+    <div class="w-col${i === stats.peakMonth ? " peak" : ""}" title="${esc(`${monthFull(i)}: ${visitsText(n)}`)}">
+      <i style="height:${Math.max(4, Math.round((n / maxMonth) * 100))}%"></i>
+      <span>${esc(monthShort[i] ?? String(i + 1))}</span>
+    </div>`).join("");
+
+  const weekdaysHtml = stats.weekdays.map((n, i) => `
+    <div class="w-col${i === stats.peakWeekday ? " peak" : ""}" title="${esc(`${weekdays[i]}: ${visitsText(n)}`)}">
+      <i style="height:${Math.max(4, Math.round((n / maxWeekday) * 100))}%"></i>
+      <span>${esc(weekdays[i])}</span>
+    </div>`).join("");
+
+  const hoursHtml = stats.hours.map((n, i) => `
+    <div class="w-col${i === stats.peakHour ? " peak" : ""}" title="${esc(`${String(i).padStart(2, "0")}:00 – ${visitsText(n)}`)}">
+      <i style="height:${Math.max(4, Math.round((n / maxHour) * 100))}%"></i>
+      <span>${i % 6 === 0 ? i : ""}</span>
+    </div>`).join("");
+
+  const facts = [];
+  if (stats.peakDay) {
+    const d = new Date(`${stats.peakDay.dayKey}T00:00:00`);
+    facts.push(`<button class="w-fact" data-w-day="${esc(stats.peakDay.dayKey)}"><small>${esc(t("wrappedPeakDay"))}</small><b>${esc(f(d, LONG))}</b><span>${esc(visitsText(stats.peakDay.count))}</span></button>`);
+  }
+  if (stats.topPage) {
+    const isHttp = /^https?:/i.test(stats.topPage.url);
+    const title = stats.topPage.title || stats.topPage.url;
+    facts.push(isHttp
+      ? `<a class="w-fact" href="${esc(stats.topPage.url)}" target="_blank" rel="noopener"><small>${esc(t("wrappedTopPage"))}</small><b>${esc(title)}</b><span>${esc(visitsText(stats.topPage.count))} · ${esc(stats.topPage.host)}</span></a>`
+      : `<div class="w-fact"><small>${esc(t("wrappedTopPage"))}</small><b>${esc(title)}</b><span>${esc(visitsText(stats.topPage.count))}</span></div>`);
+  }
+  if (stats.mostLoyal) {
+    facts.push(`<button class="w-fact" data-w-site="${esc(stats.mostLoyal.host)}"><small>${esc(t("wrappedMostLoyal"))}</small><b>${esc(stats.mostLoyal.host)}</b><span>${esc(t("wrappedLoyalDetail", visitsText(stats.mostLoyal.count), number(stats.mostLoyal.days)))}</span></button>`);
+  }
+  if (stats.topDiscovery) {
+    facts.push(`<button class="w-fact" data-w-site="${esc(stats.topDiscovery.host)}"><small>${esc(t("wrappedDiscovery"))}</small><b>${esc(stats.topDiscovery.host)}</b><span>${esc(t("wrappedDiscoveryDetail", visitsText(stats.topDiscovery.count), t("wrappedStreakVal", number(stats.topDiscovery.days)), String(year - 1)))}</span></button>`);
+  }
+
+  const nextHour = (stats.peakHour + 1) % 24;
+  $("wrapped-body").innerHTML = `
+    <div class="w-hero">
+      <span class="w-badge">Tachyon Wrapped · ${year}</span>
+      <h3>${esc(t(pTitleKey))}</h3>
+      <p>${esc(t(pDescKey))}</p>
+      <div class="w-kpis">
+        <div class="w-kpi"><b>${number(stats.total)}</b><span>${esc(t("wrappedVisits"))}</span></div>
+        <div class="w-kpi"><b>${number(stats.uniqueSites)}</b><span>${esc(t("wrappedSites"))}</span></div>
+        <div class="w-kpi"><b>${number(stats.uniquePages)}</b><span>${esc(t("wrappedPages"))}</span></div>
+        <div class="w-kpi"><b>${number(stats.activeDays)}</b><span>${esc(t("wrappedActiveDays"))}</span></div>
+        <div class="w-kpi"><b>${esc(t("wrappedStreakVal", number(stats.streak)))}</b><span>${esc(t("wrappedStreak"))}</span></div>
+      </div>
+    </div>
+    <div class="w-grid">
+      <div class="w-card">
+        <h4>${esc(t("wrappedTopSites"))}</h4>
+        <div class="w-ranks">${topSitesHtml}</div>
+      </div>
+      <div class="w-card">
+        <h4>${esc(t("wrappedMonths"))}</h4>
+        <div class="w-bars m12">${monthsHtml}</div>
+        <p class="w-sub">${esc(t("wrappedPeakMonth", monthFull(stats.peakMonth), visitsText(stats.months[stats.peakMonth])))}</p>
+        <h4 style="margin-top:18px">${esc(t("wrappedWeekdays"))}</h4>
+        <div class="w-bars w7">${weekdaysHtml}</div>
+        <h4 style="margin-top:18px">${esc(t("wrappedHours"))}</h4>
+        <div class="w-bars h24">${hoursHtml}</div>
+        <p class="w-sub">${esc(t("wrappedPeakHour", String(stats.peakHour).padStart(2, "0"), String(nextHour).padStart(2, "0")))}</p>
+      </div>
+      <div class="w-card" style="grid-column:1 / -1">
+        <h4>${esc(t("wrappedHighlights"))}</h4>
+        <div class="w-facts">${facts.join("")}</div>
+      </div>
+    </div>
+    ${view.safe === "sfw" ? `<p class="w-note">${esc(t("wrappedSfwNote"))}</p>` : ""}
+  `;
+}
+
+async function openWrapped() {
+  const nowYear = new Date().getFullYear();
+  const startYear = first === null ? nowYear : Math.min(nowYear, new Date(first).getFullYear());
+  const years = [];
+  for (let y = nowYear; y >= startYear; y--) years.push(y);
+  $("wrapped-year").innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+  wrappedDialog.showModal();
+  await renderWrapped(years[0]);
+}
+
+$("wrapped-close").onclick = () => wrappedDialog.close();
+wrappedDialog.onclick = event => { if (event.target === wrappedDialog) wrappedDialog.close(); };
+$("wrapped-year").onchange = event => renderWrapped(Number(event.target.value));
+$("wrapped-body").onclick = event => {
+  const siteBtn = event.target.closest("[data-w-site]");
+  if (siteBtn && lastWrapped) {
+    const y = lastWrapped.year;
+    wrappedDialog.close();
+    customRange = { from: new Date(y, 0, 1), to: new Date(y, 11, 31) };
+    search(`site:${siteBtn.dataset.wSite}`);
+    load();
+    return;
+  }
+  const dayBtn = event.target.closest("[data-w-day]");
+  if (dayBtn) {
+    const d = new Date(`${dayBtn.dataset.wDay}T00:00:00`);
+    wrappedDialog.close();
+    selected = d;
+    shownMonth = month(d);
+    customRange = null;
+    setView("range", "1");
+  }
+};
+$("wrapped-png").onclick = async () => {
+  if (!lastWrapped?.total) return;
+  const s = lastWrapped;
+  const [pTitleKey] = PERSONAS[s.persona] ?? PERSONAS.balanced;
+  const highlights = [];
+  if (s.peakDay) highlights.push([t("wrappedPeakDay"), `${f(new Date(`${s.peakDay.dayKey}T00:00:00`), LONG)} (${visitsText(s.peakDay.count)})`]);
+  if (s.mostLoyal) highlights.push([t("wrappedMostLoyal"), t("wrappedLoyalDetail", s.mostLoyal.host, number(s.mostLoyal.days))]);
+  if (s.topPage) highlights.push([t("wrappedTopPage"), s.topPage.title || s.topPage.url]);
+  const blob = await Wrapped.renderCard(s, {
+    personaTitle: t(pTitleKey),
+    totalNum: number(s.total),
+    totalLabel: t("wrappedVisits"),
+    sitesNum: number(s.uniqueSites),
+    sitesLabel: t("wrappedSites"),
+    daysNum: number(s.activeDays),
+    daysLabel: t("wrappedActiveDays"),
+    streakNum: t("wrappedStreakVal", number(s.streak)),
+    streakLabel: t("wrappedStreak"),
+    topSitesHeading: t("wrappedTopSites"),
+    monthsHeading: t("wrappedMonths"),
+    highlightsHeading: t("wrappedHighlights"),
+    monthShort: t("monthsShort").split(","),
+    fmtCount: n => number(n),
+    highlights,
+  });
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  Object.assign(document.createElement("a"), { href: url, download: `tachyon-wrapped-${s.year}.png` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+
 /* ---------- Archiv-Info, Aufbewahrung & Backup-Dialog ---------- */
 
 let savedRetention = "0";
+function markRetention(val) {
+  for (const button of $("retention").children) button.setAttribute("aria-pressed", button.dataset.days === val);
+}
 async function updateArchiveStats() {
   const [total, start, retention, est] = await Promise.all([
     DB.count(),
@@ -433,7 +645,7 @@ async function updateArchiveStats() {
     navigator.storage?.estimate?.().catch(() => null),
   ]);
   savedRetention = String(retention || 0);
-  $("retention").value = savedRetention;
+  markRetention(savedRetention);
   if (!total || start === null) {
     $("archive-stats").textContent = t("archiveEmpty");
     return;
@@ -446,15 +658,16 @@ async function updateArchiveStats() {
 }
 Settings.onOpen = updateArchiveStats;
 
-$("retention").onchange = async event => {
-  const next = Number(event.target.value);
+$("retention").onclick = async event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const next = Number(button.dataset.days);
   const prev = Number(savedRetention);
-  if (next > 0 && (prev === 0 || next < prev) && !confirm(t("retentionConfirm"))) {
-    event.target.value = savedRetention;
-    return;
-  }
+  if (next === prev) return;
+  if (next > 0 && (prev === 0 || next < prev) && !confirm(t("retentionConfirm"))) return;
   await DB.setMeta("retentionDays", next);
   savedRetention = String(next);
+  markRetention(savedRetention);
   if (next > 0) {
     try {
       const removed = await ask({ type: "prune" });

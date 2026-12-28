@@ -28,6 +28,7 @@
     <button id="gear" data-i18n-aria="settingsTitle" data-i18n-title="settingsTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.6 1.7 1 2.5-.9 1.7 3-2 1.7v2l2 1.7-1.7 3-2.5-.9-1.7 1-.5 2.6h-3.4l-.5-2.6-1.7-1-2.5.9-1.7-3 2-1.7v-2l-2-1.7 1.7-3 2.5.9 1.7-1z"/><circle cx="12" cy="11.4" r="2.8"/></svg></button>
   </div>
   <div id="menu" popover>
+    <button data-do="wrapped" data-i18n="wrappedButton">Jahresrückblick</button>
     <button data-do="csv" data-i18n="exportCsv">Angezeigte als CSV exportieren</button>
     <button data-do="json" data-i18n="exportJson">Angezeigte als JSON exportieren</button>
     <button data-do="delete" data-i18n="deleteShown">Angezeigte löschen …</button>
@@ -40,7 +41,7 @@
   <h2 data-i18n="skinHeading">Skin</h2>
   <div id="skins" role="group" data-i18n-aria="skinHeading"></div>
   <h2 data-i18n="themeHeading">Darstellung</h2>
-  <div class="seg" id="themes" role="group" data-i18n-aria="themeHeading">
+  <div class="seg seg-box" id="themes" role="group" data-i18n-aria="themeHeading">
     <button data-theme="system" data-i18n="themeSystem">System</button>
     <button data-theme="light" data-i18n="themeLight">Hell</button>
     <button data-theme="dark" data-i18n="themeDark">Dunkel</button>
@@ -52,14 +53,12 @@
   </div>
   <h2 data-i18n="archiveHeading">Archiv &amp; Backup</h2>
   <p id="archive-stats"></p>
-  <div class="row-opt">
-    <label for="retention" data-i18n="retentionLabel">Aufbewahrung</label>
-    <select id="retention">
-      <option value="0" data-i18n="retentionUnlimited">Unbegrenzt</option>
-      <option value="365" data-i18n="retention1y">1 Jahr</option>
-      <option value="730" data-i18n="retention2y">2 Jahre</option>
-      <option value="1825" data-i18n="retention5y">5 Jahre</option>
-    </select>
+  <label class="sub-label" data-i18n="retentionLabel">Aufbewahrung</label>
+  <div class="seg seg-box" id="retention" role="group" data-i18n-aria="retentionLabel">
+    <button data-days="0" data-i18n="retentionUnlimited">Unbegrenzt</button>
+    <button data-days="365" data-i18n="retention1y">1 Jahr</button>
+    <button data-days="730" data-i18n="retention2y">2 Jahre</button>
+    <button data-days="1825" data-i18n="retention5y">5 Jahre</button>
   </div>
   <div class="btn-row">
     <button id="backup-export" class="btn-outline" data-i18n="backupExport">Gesamtes Archiv sichern (JSON)</button>
@@ -84,11 +83,23 @@
     <button id="preset" class="btn-outline" data-i18n="presetReset">Vorgaben wiederherstellen</button>
   </details>
 </dialog>
+<dialog id="wrapped" aria-labelledby="wrapped-title">
+  <div class="w-head">
+    <strong id="wrapped-title" data-i18n="wrappedTitle">Jahresrückblick</strong>
+    <div class="w-controls">
+      <select id="wrapped-year" aria-label="Jahr"></select>
+      <button id="wrapped-png" class="btn-outline" data-i18n="wrappedSavePng">Als PNG speichern</button>
+      <button id="wrapped-close" data-i18n-aria="close">×</button>
+    </div>
+  </div>
+  <div id="wrapped-body"></div>
+</dialog>
 <div id="toast" role="status" hidden><span id="msg"></span><button id="undo" data-i18n="undo">Rückgängig</button></div>
 <script src="i18n.js"></script>
 <script src="db.js"></script>
 <script src="tree.js"></script>
 <script src="safe.js"></script>
+<script src="wrapped.js"></script>
 <script src="settings.js"></script>
 <script src="app.js"></script>
 </body>

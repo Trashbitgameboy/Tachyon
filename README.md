@@ -30,6 +30,7 @@ Nach einer Änderung am Code: auf der Erweiterungsseite bei Tachyon auf **Neu la
 - Ganze Zweige mit einem Klick (`↗`) in neuen Tabs öffnen
 - Website-Icons aus dem lokalen Speicher des Browsers
 - Kalender mit Aktivitäts-Heatmap, Zeiträumen (Tag, 7 Tage, 30 Tage, Alles) und freiem Von–Bis-Bereich per Shift-Klick
+- **Jahresrückblick („Tachyon Wrapped“):** Top-10-Websites, Jahresverlauf nach Monaten, Wochentagen & Tageszeiten, längste Serie, Highlights (aktivster Tag, treueste Website, größte Neuentdeckung) und Export als PNG-Grafik
 - Mehrwort-Suche in Titel, Pfad und Website inkl. `"exakter Phrase"`, `-ausschluss`, `site:domain` und `title:wort`
 - Omnibox-Suche direkt aus der Adressleiste mit `tachyon <suchbegriff>` über das gesamte Langzeitarchiv
 - Sortierung nach letztem Besuch, Häufigkeit oder Name
