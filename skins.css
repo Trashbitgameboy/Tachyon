@@ -1,0 +1,63 @@
+/* Klassisch ist das Grunddesign aus style.css. Die drei weiteren Skins sind von Tabzettel abgeleitet. */
+@font-face{font-family:Geist;src:url(fonts/geist-latin.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Outfit;src:url(fonts/outfit-latin.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-latin.woff2) format("woff2");font-weight:400 900}
+
+/* Klassisch: Adressen in ruhiger Proportionalschrift statt Festbreite */
+:root[data-skin=klassisch] :is(#list,#top){font-family:Geist,system-ui,sans-serif}
+
+/* ---------- Gemeinsames der drei neuen Skins ---------- */
+:root:not([data-skin=klassisch]){
+  --bg:var(--paper);--side:var(--ground);
+  & body{background:var(--ground);font-family:var(--skin-font),system-ui,sans-serif}
+  & aside{font-size:14px}
+  & button,& select,& #q{border-radius:10px}
+  & .row{border-radius:10px}
+  & h1,& .sum strong{font-weight:600}
+  & .sum strong{font-size:22px;letter-spacing:-.015em}
+  & #menu,& #toast{border-radius:14px;border-color:var(--line);box-shadow:0 12px 32px -12px #0008}
+  & dialog{border-radius:16px}
+  & mark{text-decoration-color:var(--accent)}
+  & [aria-pressed=true]{color:var(--accent)}
+}
+
+/* ---------- Schwebend ---------- */
+:root[data-skin=schwebend]{
+  --skin-font:Geist;
+  --ground:light-dark(#e6eaea,#15191a);--paper:light-dark(#fff,#212728);
+  --text:light-dark(#16201f,#e9efee);--muted:light-dark(#5d6b69,#92a19f);--line:light-dark(#d5dcdb,#3a4443);--accent:light-dark(#0d8273,#62cdbb);
+  & section{margin:12px 12px 12px 0;border-radius:16px;background:var(--paper);box-shadow:0 1px 2px #0002,0 12px 32px -18px #0007}
+}
+
+/* ---------- Zettel ---------- */
+:root[data-skin=zettel]{
+  --skin-font:Outfit;--h:195;
+  --ground:light-dark(oklch(.9 .03 var(--h)),oklch(.2 .022 var(--h)));--paper:light-dark(oklch(.975 .025 var(--h)),oklch(.315 .045 var(--h)));
+  --text:light-dark(oklch(.25 .04 var(--h)),oklch(.95 .015 var(--h)));--muted:light-dark(oklch(.47 .05 var(--h)),oklch(.76 .04 var(--h)));
+  --line:light-dark(oklch(.86 .04 var(--h)),oklch(.42 .05 var(--h)));--accent:light-dark(oklch(.5 .12 var(--h)),oklch(.82 .11 var(--h)));
+  & section{margin:12px 12px 12px 0;border-radius:20px;background:var(--paper)}
+  & .dom,& .site{
+    background:light-dark(oklch(.93 .055 var(--n)),oklch(.38 .06 var(--n)));
+    color:light-dark(oklch(.3 .05 var(--n)),oklch(.94 .03 var(--n)));
+    --text:light-dark(oklch(.3 .05 var(--n)),oklch(.94 .03 var(--n)));--muted:light-dark(oklch(.45 .05 var(--n)),oklch(.8 .04 var(--n)));
+    --line:light-dark(oklch(.82 .06 var(--n)),oklch(.5 .06 var(--n)));
+  }
+  & .dom{margin-bottom:6px;padding:2px 6px;border-radius:14px}
+  & .dom.open{padding-bottom:8px}
+  & .site{margin-bottom:6px;padding:9px 12px;border-radius:14px}
+}
+
+/* ---------- Fokus ---------- */
+:root[data-skin=fokus]{
+  --skin-font:"Schibsted Grotesk";
+  --ground:light-dark(#fff,#1e1f22);--paper:light-dark(#fff,#1e1f22);
+  --text:light-dark(#1b1c1f,#f0f0f2);--muted:light-dark(#66686f,#9a9ca5);--line:light-dark(#dfe0e4,#45474e);--accent:light-dark(#c23a5b,#ff93a8);
+  & section{padding-inline:max(24px,calc(50% - 460px))}
+  & .sum strong{font-size:28px;font-weight:700;letter-spacing:-.025em}
+  & .sum{margin-top:clamp(12px,5vh,48px)}
+  @media(hover:hover){
+    & #list .row:not(:hover,:focus-within) :is(.main .t,.n,.del){opacity:0}
+  }
+}
+
+@media(max-width:640px){:root:is([data-skin=schwebend],[data-skin=zettel]) section{margin:8px}}

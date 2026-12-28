@@ -21,12 +21,13 @@ const visitsText = n => n === 1 ? "1 Besuch" : `${number(n)} Besuche`;
 /* ---------- Zustand ---------- */
 
 const KEY = "tachyon.view";
-const view = { mode: "tree", range: "7", sort: "last" };
+const view = { mode: "tree", range: "7", sort: "last", safe: "nsfw" };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
   if (["tree", "time"].includes(saved.mode)) view.mode = saved.mode;
   if (["1", "7", "30", "0"].includes(saved.range)) view.range = saved.range;
   if (["last", "count", "name"].includes(saved.sort)) view.sort = saved.sort;
+  if (["sfw", "nsfw"].includes(saved.safe)) view.safe = saved.safe;
 } catch { /* unlesbare Einstellung: Vorgaben behalten */ }
 
 let query = "", selected = day(new Date()), shownMonth = month(selected);
@@ -42,6 +43,13 @@ const bounds = () => {
   return days ? [+day(selected, 1 - days), +day(selected, 1)] : [0, Infinity];
 };
 
+let explicit = Settings.matcher();
+Settings.onChange = () => {
+  explicit = Settings.matcher();
+  for (const visit of loaded) visit.explicit = explicit(visit);
+  render();
+};
+
 let loading = 0;
 async function load() {
   const ticket = ++loading;
@@ -53,7 +61,8 @@ async function load() {
     .filter(visit => !hidden.size || !hidden.has(`${visit.t} ${visit.url}`))
     .map(visit => {
       const { host, parts } = Tree.split(visit.url);
-      return { ...visit, host, parts, text: `${host}/${parts.join("/")} ${visit.url} ${visit.title}`.toLowerCase() };
+      const text = `${host}/${parts.join("/")} ${visit.url} ${visit.title}`.toLowerCase();
+      return { ...visit, host, parts, text, explicit: explicit({ host, parts, text }) };
     });
   render();
 }
@@ -91,6 +100,9 @@ const when = t => t >= +day(new Date()) ? clock(t)
     ? { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }
     : { day: "2-digit", month: "2-digit", year: "numeric" }).replace(", ", " ");
 
+// Icon aus dem lokalen Speicher des Browsers; unbekannte Seiten bekommen dessen Standardsymbol
+const icon = url => `<img class="ico" src="/_favicon/?pageUrl=${esc(encodeURIComponent(url))}&size=32" alt="" loading="lazy">`;
+
 const link = (visit, small) => {
   const label = `${mark(visit.title || small)}`;
   const text = /^https?:/i.test(visit.url) ? `<a href="${esc(visit.url)}">${label}</a>` : label;
@@ -114,8 +126,8 @@ function drawNode(node, level) {
   const toggle = `data-open="${key}" aria-expanded="${expanded}"`;
   const arrow = has ? `<button class="arr" ${toggle} aria-label="${esc(path)} auf- oder zuklappen">›</button>` : '<span class="arr"></span>';
   const label = node.own.length ? link(node.own[0], path)
-    : `<button class="toggle ${level ? "fold" : ""}" ${toggle}><span class="txt">${mark(path)}</span></button>`;
-  return `<div class="${level ? "" : "dom "}${expanded ? "open" : ""}">
+    : `<button class="toggle ${level ? "fold" : ""}" ${toggle}>${level ? "" : icon(node.visits[0].url)}<span class="txt">${mark(path)}</span></button>`;
+  return `<div class="${level ? "" : "dom "}${expanded ? "open" : ""}"${level ? "" : ` style="--n:${Settings.hue(node.name)}"`}>
     <div class="row">${arrow}<div class="main">${label}<span class="t">${when(node.visits[0].t)}</span><span class="n" title="${visitsText(node.visits.length)}">${number(node.visits.length)}×</span></div><button class="del" data-del="${key}" aria-label="${esc(path)} löschen" title="${visitsText(node.visits.length)} im gewählten Zeitraum löschen">×</button></div>
     ${expanded ? `<div class="kids">${listNodes(node, level + 1)}</div>` : ""}</div>`;
 }
@@ -131,7 +143,7 @@ function drawTimes() {
     }
     nodes.set(`#${i}`, [visit]);
     const path = visit.host + visit.parts.map(part => /^[/?#]/.test(part) ? part : `/${part}`).join("");
-    html += `<div class="row"><span class="t">${clock(visit.t)}</span><div class="main">${link(visit, path)}</div><button class="del" data-del="#${i}" aria-label="Besuch löschen" title="Diesen Besuch löschen">×</button></div>`;
+    html += `<div class="row"><span class="t">${clock(visit.t)}</span><div class="main">${icon(visit.url)}${link(visit, path)}</div><button class="del" data-del="#${i}" aria-label="Besuch löschen" title="Diesen Besuch löschen">×</button></div>`;
   });
   return html + (shown.length > limit ? `<button class="more" data-more="time">Weitere anzeigen (${number(shown.length - limit)})</button>` : "");
 }
@@ -158,7 +170,7 @@ function empty() {
 }
 
 function render() {
-  shown = query ? loaded.filter(visit => visit.text.includes(query)) : loaded;
+  shown = loaded.filter(visit => (view.safe === "nsfw" || !visit.explicit) && (!query || visit.text.includes(query)));
   root = Tree.build(shown);
   draw();
 }
@@ -169,6 +181,9 @@ function draw() {
   drawCalendar();
   for (const group of ["mode", "range"])
     for (const button of $(group).children) button.setAttribute("aria-pressed", button.dataset.v === view[group]);
+  const safe = view.safe === "sfw";
+  $("safe").textContent = safe ? "SFW" : "NSFW";
+  $("safe").title = safe ? "Safe for Work: Pornografische Seiten sind ausgeblendet. Klicken zum Einblenden." : "Not Safe for Work: Alle Seiten sind sichtbar. Klicken, um pornografische auszublenden.";
   $("sort").value = view.sort;
   $("sort").hidden = $("all").hidden = view.mode !== "tree";
   $("all").textContent = anyOpen() ? "Alles zuklappen" : "Alles aufklappen";
@@ -179,7 +194,7 @@ function draw() {
   $("count").textContent = `${visitsText(shown.length)} auf ${number(root.kids.size)} ${root.kids.size === 1 ? "Website" : "Websites"}`;
   $("list").innerHTML = !shown.length ? empty() : view.mode === "tree" ? listNodes(root, 0) : drawTimes();
   $("top").innerHTML = Tree.order(root, "count").slice(0, 5)
-    .map(site => `<button class="site" data-site="${esc(site.name)}"><b>${number(site.visits.length)}</b>${esc(site.name)}</button>`).join("");
+    .map(site => `<button class="site" style="--n:${Settings.hue(site.name)}" data-site="${esc(site.name)}" title="${esc(site.name)}">${icon(site.visits[0].url)}<span>${esc(site.name)}</span><b>${number(site.visits.length)}</b></button>`).join("");
 }
 
 const anyOpen = () => [...root.kids.values()].some(site => isOpen(site.key));
@@ -208,7 +223,7 @@ function setView(name, value) {
   view[name] = value;
   localStorage.setItem(KEY, JSON.stringify(view));
   limits.clear();
-  if (name === "range") load(); else draw();
+  if (name === "range") load(); else if (name === "safe") render(); else draw();
 }
 
 /* ---------- Löschen mit Rückgängig ---------- */
@@ -287,6 +302,7 @@ let typing;
 $("q").oninput = event => { clearTimeout(typing); typing = setTimeout(() => search(event.target.value), 120); };
 for (const group of ["mode", "range"])
   $(group).onclick = event => { const button = event.target.closest("button"); if (button) setView(group, button.dataset.v); };
+$("safe").onclick = () => setView("safe", view.safe === "sfw" ? "nsfw" : "sfw");
 $("sort").onchange = event => setView("sort", event.target.value);
 $("all").onclick = () => setAll(!anyOpen());
 $("prev").onclick = () => { shownMonth = month(shownMonth, -1); drawCalendar(); };

@@ -21,10 +21,12 @@ h1{font-size:15px;margin:0 0 10px;padding-left:8px}
 .old{color:var(--muted);padding:0 8px}
 h2{font-size:13px;margin:20px 0 4px;color:var(--muted);font-weight:400}
 aside h2{padding-left:8px}
-.site{display:block;width:100%;text-align:left;padding:7px 8px}
-.site b{float:right;font-weight:400}
+.ico{flex:none;width:16px;height:16px}
+.site{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px}
+.site span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site b{flex:none;font-weight:400}
 section{padding:14px clamp(14px,4vw,56px) 80px}
-.bar{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-bottom:22px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:22px}
 .seg{display:flex;gap:2px}
 .seg button,.bar>button,select{height:36px;padding:0 10px}
 select{border:0;border-radius:4px;background:var(--bg);color:var(--muted);cursor:pointer}
@@ -37,7 +39,7 @@ select{border:0;border-radius:4px;background:var(--bg);color:var(--muted);cursor
 .open>.row .arr{transform:rotate(90deg)}
 .txt{flex:1;overflow-wrap:anywhere}
 .txt small{display:block;font-size:12px;color:var(--muted)}
-.dom>.row .txt{font-weight:700}.fold{color:var(--muted)}
+.fold{color:var(--muted)}
 a{color:inherit;text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:3px}
 .n,.t{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -54,8 +56,26 @@ mark{background:var(--selected);color:inherit;text-decoration:underline;text-und
 .arr{height:36px;width:20px;padding:0}
 button.arr:hover:not(:disabled){background:none}
 .row{padding-left:0}
-.toggle{flex:1;text-align:left;padding:3px 0;min-height:38px;color:inherit;font-weight:inherit}
+.toggle{display:flex;align-items:center;gap:8px;flex:1;text-align:left;padding:3px 0;min-height:38px;color:inherit;font-weight:inherit}
 .toggle:hover:not(:disabled){background:none}
+#safe{min-width:calc(4ch + 20px)}
 .more{padding:8px 10px;font-size:13px}
 #menu{margin:0;inset:56px 24px auto auto;min-width:220px;padding:6px;border:1px solid color-mix(in srgb,var(--text) 20%,transparent);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px}
 #menu button{display:block;width:100%;text-align:left;padding:8px 10px}
+#gear{margin-left:auto;display:grid;place-items:center}
+#gear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 48px);overflow:auto;padding:16px 20px 20px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog .head{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+#close{width:36px;height:36px;font-size:18px}
+dialog h2{margin-top:8px}
+#skins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0 20px}
+#skins button{padding:10px 12px;border:1px solid var(--line);text-align:left;color:var(--text)}
+#skins [aria-pressed=true]{border-color:var(--text)}
+#skins b,#skins small{display:block}
+#skins small{font-size:12px;color:var(--muted)}
+summary{padding:8px 0;cursor:pointer}
+dialog p{margin:6px 0 14px;font-size:12px;color:var(--muted)}
+dialog label{display:block;margin-bottom:4px}
+textarea{display:block;width:100%;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:inherit;font:13px/1.5 Consolas,"Cascadia Mono",ui-monospace,monospace;resize:vertical}
+#preset{height:36px;padding:0 10px;border:1px solid var(--line)}

@@ -14,13 +14,18 @@ Ein schlichter Browserverlauf für Chrome und Edge, der besuchte Unterseiten als
 Danach öffnet sich Tachyon über den Verlauf des Browsers oder über das Symbol in der Browser-Leiste.
 Nach einer Änderung am Code: auf der Erweiterungsseite bei Tachyon auf **Neu laden** klicken.
 
-## Funktionen (0.1.0)
+## Funktionen (1.0.0)
 
 - Besuche je Website als aufklappbarer Baum aus Pfaden und Unterseiten, alternativ als Zeitliste
+- Website-Icons aus dem lokalen Speicher des Browsers
 - Kalender und Zeiträume: Tag, 7 Tage, 30 Tage, Alles
 - Suche in Titel, Pfad und Website
 - Sortierung nach letztem Besuch, Häufigkeit oder Name
 - Einzelne Besuche, Pfade oder ganze Websites im gewählten Zeitraum löschen, 7 Sekunden lang mit **Rückgängig**
+- Umschalter **SFW / NSFW** (Safe / Not Safe for Work): Der Button nennt den aktiven Zustand. SFW blendet
+  pornografische Seiten in Liste, Suche, Meistbesucht und Export aus.
+  Erkannt werden sie lokal an Adresse und Titel, daher nicht lückenlos. Gelöscht wird dabei nichts.
+- Einstellungen (Zahnrad): Begriffe und Adressen der SFW-Filterliste bearbeiten, Skin wählen (Klassisch, Schwebend, Zettel, Fokus)
 - Export der angezeigten Besuche als CSV oder JSON (Menü ⋯)
 - Hell und Dunkel nach Systemeinstellung
 
@@ -37,4 +42,9 @@ Verlauf und bewahrt ihn ab dann unbegrenzt auf, nur lokal in diesem Browserprofi
 
 ## Entwicklung
 
-`node --test tests/` prüft die Baumlogik. `demo/index.html` ist der ursprüngliche Entwurf mit Beispieldaten.
+`python3 icons/export.py` erzeugt die PNG-Icons aus `icons/icon.svg`.
+`node --test tests/` prüft Baumlogik und SFW-Erkennung. `demo/index.html` ist der ursprüngliche Entwurf mit Beispieldaten.
+
+Schriften Outfit, Geist und Schibsted Grotesk: SIL Open Font License (siehe `fonts/`).
+
+Tachyon steht unter der [MIT-Lizenz](LICENSE).

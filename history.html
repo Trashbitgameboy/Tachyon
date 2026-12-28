@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Verlauf</title>
-<link rel="icon" href="icons/32.png">
+<link rel="icon" href="icons/icon-32.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="skins.css">
 </head>
 <body>
 <aside><div class="in">
@@ -18,11 +19,13 @@
 </div></aside>
 <section>
   <div class="bar">
-    <div class="seg" id="mode"><button data-v="tree">Baum</button><button data-v="time">Zeitliste</button></div>
+    <div class="seg" id="mode"><button data-v="tree">Tree</button><button data-v="time">Zeitliste</button></div>
     <div class="seg" id="range"><button data-v="1">Tag</button><button data-v="7">7 Tage</button><button data-v="30">30 Tage</button><button data-v="0">Alles</button></div>
     <select id="sort" aria-label="Sortierung"><option value="last">Zuletzt besucht</option><option value="count">Meistbesucht</option><option value="name">A bis Z</option></select>
+    <button id="safe"></button>
     <button id="all"></button>
     <button id="more" popovertarget="menu" aria-label="Weitere Aktionen">⋯</button>
+    <button id="gear" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.6 1.7 1 2.5-.9 1.7 3-2 1.7v2l2 1.7-1.7 3-2.5-.9-1.7 1-.5 2.6h-3.4l-.5-2.6-1.7-1-2.5.9-1.7-3 2-1.7v-2l-2-1.7 1.7-3 2.5.9 1.7-1z"/><circle cx="12" cy="11.4" r="2.8"/></svg></button>
   </div>
   <div id="menu" popover>
     <button data-do="csv">Angezeigte als CSV exportieren</button>
@@ -32,9 +35,27 @@
   <div class="sum"><strong id="head"></strong><span id="count"></span></div>
   <div id="list"></div>
 </section>
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="head"><strong id="settings-title">Einstellungen</strong><button id="close" aria-label="Schließen">×</button></div>
+  <h2>Skin</h2>
+  <div id="skins" role="group" aria-label="Skin"></div>
+  <details id="filter">
+    <summary>SFW-Filterliste bearbeiten</summary>
+    <p>Ein Eintrag je Zeile. Im SFW-Modus verschwindet, was auf eine der Listen passt.</p>
+    <label for="list-terms">Begriffe</label>
+    <textarea id="list-terms" rows="6" spellcheck="false"></textarea>
+    <p>Gesucht wird in Adresse und Titel. Begriffe mit bis zu drei Zeichen zählen nur als eigener Teil des Website-Namens, etwa „sex“ in sex.com, nicht in essex.ac.uk.</p>
+    <label for="list-sites">Websites und Adressen</label>
+    <textarea id="list-sites" rows="8" spellcheck="false"></textarea>
+    <p>Etwa example.com oder example.com/bereich, jeweils mit allen Unterseiten. Eine Endung wie „xxx“ gilt für alle Websites darauf.</p>
+    <button id="preset">Vorgaben wiederherstellen</button>
+  </details>
+</dialog>
 <div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Rückgängig</button></div>
 <script src="db.js"></script>
 <script src="tree.js"></script>
+<script src="safe.js"></script>
+<script src="settings.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
