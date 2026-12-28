@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verlaufzettel</title>
+<meta name="claude:search" content="Klickbare Vorschau eines Browser-Add-ons für den Chrome-Verlauf, mit Beispieldaten. Besuchte Websites erscheinen als aufklappbarer Baum aus Pfaden und Unterseiten, alternativ als Zeitliste. Mit Kalender, Suche, Zeitraum, Sortierung, Löschen und Rückgängig. Ähnlich wie Better History.">
+<style>
+/* Farben, Schrift und Schaltflächen folgen dem Grunddesign von Tabzettel. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#292929);--side:light-dark(#f1f1ef,#222);--text:light-dark(#1f1f1f,#ececec);--muted:light-dark(#6d6b65,#a0a0a0);--hover:color-mix(in srgb,var(--text) 7%,transparent);--selected:color-mix(in srgb,var(--text) 12%,transparent);--line:color-mix(in srgb,var(--text) 10%,transparent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr);background:var(--bg);color:var(--text);font:15px/1.5 Consolas,"Cascadia Mono",ui-monospace,monospace;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{border:0;border-radius:4px;background:none;color:var(--muted);cursor:pointer}
+button:hover:not(:disabled){background:var(--hover);color:var(--text)}
+:focus-visible{outline:1px solid var(--text);outline-offset:-1px}
+[aria-pressed=true],[aria-pressed=true]:hover:not(:disabled){background:var(--selected);color:var(--text)}
+aside{background:var(--side);padding:14px 10px;font-size:13px}
+.in{position:sticky;top:14px}
+h1{font-size:15px;margin:0 0 10px;padding-left:8px}
+#q{width:100%;height:36px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.mon{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.mon button{width:36px;height:36px;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;text-align:center}
+.cal button{height:32px;padding:0}
+.cal button:disabled,.mon button:disabled{opacity:.35;cursor:default}
+.cal span{color:var(--muted)}
+.old{color:var(--muted);padding:0 8px}
+h2{font-size:13px;margin:20px 0 4px;color:var(--muted);font-weight:400}
+aside h2{padding-left:8px}
+.site{display:block;width:100%;text-align:left;padding:7px 8px}
+.site b{float:right;font-weight:400}
+section{padding:14px clamp(14px,4vw,56px) 80px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-bottom:22px}
+.seg{display:flex;gap:2px}
+.seg button,.bar>button,select{height:36px;padding:0 10px}
+select{border:0;border-radius:4px;background:var(--bg);color:var(--muted);cursor:pointer}
+.sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;padding:0 8px 8px}
+.sum strong{font-size:18px}.sum span{font-size:13px;color:var(--muted)}
+.row{display:flex;align-items:center;border-radius:4px;padding-left:8px}
+.row:hover{background:var(--hover)}
+.main,.main:hover:not(:disabled){flex:1;display:flex;align-items:center;gap:8px;min-height:38px;padding:3px 0;background:none;color:var(--text);text-align:left}
+.arr{flex:none;width:12px;color:var(--muted);transition:transform .12s;text-align:center}
+.open>.row .arr{transform:rotate(90deg)}
+.txt{flex:1;overflow-wrap:anywhere}
+.txt small{display:block;font-size:12px;color:var(--muted)}
+.dom>.row .txt{font-weight:700}.fold{color:var(--muted)}
+.n,.t{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.n{min-width:34px;text-align:right}.row>.t{margin-right:12px}
+.del{flex:none;width:36px;height:36px;font-size:17px;opacity:.45}
+.row:hover .del,.del:focus-visible{opacity:1}
+.kids{margin-left:13px;padding-left:9px;border-left:1px solid var(--line)}
+mark{background:var(--selected);color:inherit;text-decoration:underline;text-underline-offset:3px}
+.empty,.sample{padding:0 8px;color:var(--muted);font-size:13px}.sample{margin:28px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--bg);border:1px solid color-mix(in srgb,var(--text) 20%,transparent);border-radius:8px;padding:4px 6px 4px 14px;display:flex;align-items:center;gap:8px;font-size:13px}
+#toast button{height:36px;padding:0 10px;color:var(--text)}
+@media(max-width:640px){body{display:block}.in{position:static}#sites{display:none}section{padding-inline:8px}.kids{margin-left:6px;padding-left:4px}.dom .kids .t{display:none}.seg button,.cal button,.mon button,.del,select{min-height:42px}#q{font-size:16px;height:44px}}
+@media(prefers-reduced-motion:reduce){.arr{transition:none}}
+</style></head><body>
+<aside><div class="in"><h1>Verlaufzettel</h1><input id="q" type="search" placeholder="Suchen …" aria-label="Titel, Pfad oder Website suchen">
+<div class="mon"><button id="prev" aria-label="Voriger Monat">‹</button><span id="mon"></span><button id="next" aria-label="Nächster Monat">›</button></div>
+<div class="cal" id="cal"></div>
+<p class="old" id="old"></p>
+<div id="sites"><h2>Meistbesucht im Zeitraum</h2><div id="top"></div></div>
+</div></aside><section>
+<div class="bar">
+<div class="seg" id="mode"><button data-v="tree">Baum</button><button data-v="time">Zeitliste</button></div>
+<div class="seg" id="range"><button data-v="1">Tag</button><button data-v="7">7 Tage</button><button data-v="30">30 Tage</button><button data-v="0">Alles</button></div>
+<select id="sort" aria-label="Sortierung"><option value="last">Zuletzt besucht</option><option value="count">Meistbesucht</option><option value="name">A bis Z</option></select>
+<button id="all">Alles aufklappen</button>
+</div>
+<div class="sum"><strong id="head"></strong><span id="count"></span></div>
+<div id="list"></div>
+<p class="sample">Vorschau mit erfundenen Beispieldaten. Dein echter Verlauf wird hier nicht gelesen.</p>
+</section>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Rückgängig</button></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=[
+['github.com','/','GitHub'],['github.com','/beispiel/notizen-app','notizen-app: Übersicht'],['github.com','/beispiel/notizen-app/issues','Issues'],['github.com','/beispiel/notizen-app/issues/14','Suche findet keine Umlaute'],['github.com','/beispiel/notizen-app/issues/17','Dunkles Design'],['github.com','/beispiel/notizen-app/pulls','Pull Requests'],['github.com','/beispiel/wetter-widget','wetter-widget: Übersicht'],
+['developer.chrome.com','/docs/extensions/reference/api/history','chrome.history'],['developer.chrome.com','/docs/extensions/reference/api/storage','chrome.storage'],['developer.chrome.com','/docs/extensions/get-started','Erste Schritte'],
+['de.wikipedia.org','/wiki/Baumstruktur','Baumstruktur'],['de.wikipedia.org','/wiki/Browserverlauf','Browserverlauf'],['de.wikipedia.org','/wiki/Kanada','Kanada'],
+['youtube.com','/','YouTube'],['youtube.com','/watch/a1','Add-ons entwickeln, Teil 1'],['youtube.com','/watch/a2','Add-ons entwickeln, Teil 2'],['youtube.com','/feed/subscriptions','Abos'],
+['reddit.com','/r/chrome','r/chrome'],['reddit.com','/r/chrome/comments/verlauf-tipps','Tipps für den Verlauf'],['reddit.com','/r/webdev','r/webdev'],
+['heise.de','/','heise online'],['heise.de','/news/browser-update','Browser-Update verfügbar'],['heise.de','/tests/monitore','Monitore im Test']];
+const NOW=new Date(2026,11,28,16,30),DAY=864e5;
+const day=(d,n=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+let V=[];
+for(let d=0;d<200;d++){const b=day(NOW,-d),n=d?8+Math.floor(rnd()*18):34;
+ for(let k=0;k<n;k++){const p=P[Math.floor(rnd()*P.length)],h=8+Math.floor(rnd()*(d?14:8)),t=new Date(b.getFullYear(),b.getMonth(),b.getDate(),h,Math.floor(rnd()*60));
+  V.push({h:p[0],p:p[1],title:p[2],t:+t})}}
+V.sort((a,b)=>b.t-a.t);
+const first=day(new Date(V[V.length-1].t));
+let S={mode:'tree',range:'7',sort:'last',q:''},sel=day(NOW),mon=new Date(2026,11,1),open=new Set(['github.com','github.com/beispiel','github.com/beispiel/notizen-app','github.com/beispiel/notizen-app/issues']),nodes={},shown=[],last=null,timer;
+const f=(d,o)=>new Intl.DateTimeFormat('de-DE',o).format(d);
+const clock=t=>f(t,{hour:'2-digit',minute:'2-digit'});
+const when=t=>+day(new Date(t))===+day(NOW)?clock(t):f(t,{day:'2-digit',month:'2-digit'})+' '+clock(t);
+const hit=s=>{const q=S.q.trim();if(!q)return esc(s);const i=s.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
+const pick=()=>{const n=+S.range,q=S.q.trim().toLowerCase(),to=+day(sel,1),from=n?+day(sel,1-n):0;
+ return V.filter(v=>(!n||(v.t>=from&&v.t<to))&&(!q||(v.h+v.p+' '+v.title).toLowerCase().includes(q)))};
+const mk=(key,name)=>({key,name,kids:{},own:[],vs:[]});
+const build=vs=>{const root=mk('','');
+ for(const v of vs){let n=root.kids[v.h]??=mk(v.h,v.h);n.vs.push(v);
+  for(const s of v.p.split('/').filter(Boolean)){n=n.kids[s]??=mk(n.key+'/'+s,s);n.vs.push(v)}
+  n.own.push(v)}
+ const squash=n=>{for(const k in n.kids){let c=n.kids[k];
+   for(;;){const ks=Object.values(c.kids);if(n!==root&&!c.own.length&&ks.length===1){ks[0].name=c.name+'/'+ks[0].name;c=ks[0]}else break}
+   n.kids[k]=c;squash(c)}};
+ squash(root);return root};
+const order=n=>Object.values(n.kids).sort(S.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'de',{numeric:true}):S.sort==='count'?(a,b)=>b.vs.length-a.vs.length:(a,b)=>b.vs[0].t-a.vs[0].t);
+const draw=(n,lvl)=>{nodes[n.key]=n.vs;const ks=order(n),has=ks.length>0,o=has&&(open.has(n.key)||!!S.q.trim());
+ const label=lvl?(n.own.length?hit(n.own[0].title)+'<small>/'+hit(n.name)+'</small>':'<span class="fold">/'+hit(n.name)+'</span>'):hit(n.name);
+ const inner=`<span class="arr" aria-hidden="true">${has?'›':''}</span><span class="txt">${label}</span><span class="t">${when(n.vs[0].t)}</span><span class="n" title="Besuche">${n.vs.length}×</span>`;
+ return `<div class="${lvl?'':'dom '}${o?'open':''}"><div class="row">${has?`<button class="main" data-open="${esc(n.key)}" aria-expanded="${o}">${inner}</button>`:`<div class="main">${inner}</div>`}<button class="del" data-del="${esc(n.key)}" aria-label="${esc(n.name)} löschen" title="Mit allen Unterseiten löschen">×</button></div>${o?`<div class="kids">${ks.map(k=>draw(k,lvl+1)).join('')}</div>`:''}</div>`};
+const time=vs=>{let h='',d=0;vs.slice(0,300).forEach((v,i)=>{const x=+day(new Date(v.t));if(x!==d){d=x;h+=`<h2>${f(x,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2>`}
+ nodes['#'+i]=[v];h+=`<div class="row"><span class="t">${clock(v.t)}</span><div class="main"><span class="txt">${hit(v.title)}<small>${hit(v.h+v.p)}</small></span></div><button class="del" data-del="#${i}" aria-label="Besuch löschen">×</button></div>`});
+ return h+(vs.length>300?`<p class="empty">Die neuesten 300 von ${vs.length} Besuchen. Grenze den Zeitraum ein, um ältere zu sehen.</p>`:'')};
+const calendar=()=>{$('mon').textContent=f(mon,{month:'long',year:'numeric'});
+ const lead=(mon.getDay()+6)%7,len=new Date(mon.getFullYear(),mon.getMonth()+1,0).getDate();
+ let h=['Mo','Di','Mi','Do','Fr','Sa','So'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(lead);
+ for(let i=1;i<=len;i++){const d=new Date(mon.getFullYear(),mon.getMonth(),i);h+=`<button data-d="${i}" aria-pressed="${+d===+sel}" ${d>NOW||d<first?'disabled':''}>${i}</button>`}
+ $('cal').innerHTML=h;
+ $('prev').disabled=mon<=first;$('next').disabled=mon.getMonth()===NOW.getMonth()&&mon.getFullYear()===NOW.getFullYear();
+ $('old').textContent=NOW-sel>90*DAY?'Dieser Tag ist älter als 90 Tage und kommt aus dem eigenen Archiv des Add-ons.':'Das Archiv reicht in diesem Beispiel bis '+f(first,{day:'numeric',month:'long',year:'numeric'})+' zurück.'};
+const render=()=>{shown=pick();nodes={};calendar();
+ for(const g of ['mode','range'])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v===S[g]);
+ $('sort').hidden=$('all').hidden=S.mode!=='tree';
+ $('all').textContent=open.size?'Alles zuklappen':'Alles aufklappen';
+ const dm={day:'numeric',month:'long'},n=+S.range;
+ $('head').textContent=n===1?f(sel,{weekday:'long',...dm}):n?f(day(sel,1-n),dm)+' bis '+f(sel,dm):'Gesamter Verlauf';
+ const root=build(shown),sites=Object.values(root.kids);
+ $('count').textContent=`${shown.length} Besuche auf ${sites.length} Websites`;
+ $('list').innerHTML=!shown.length?'<p class="empty">Nichts gefunden. Wähle einen anderen Zeitraum oder ändere die Suche.</p>':S.mode==='tree'?order(root).map(k=>draw(k,0)).join(''):time(shown);
+ sites.sort((a,b)=>b.vs.length-a.vs.length);
+ $('top').innerHTML=sites.slice(0,5).map(s=>`<button class="site" data-site="${esc(s.key)}"><b>${s.vs.length}</b>${esc(s.key)}</button>`).join('')};
+for(const g of ['mode','range'])$(g).onclick=e=>{const b=e.target.closest('button');if(b){S[g]=b.dataset.v;render()}};
+$('sort').onchange=e=>{S.sort=e.target.value;render()};
+$('q').oninput=e=>{S.q=e.target.value;render()};
+$('all').onclick=()=>{if(open.size)open.clear();else{const w=n=>Object.values(n.kids).forEach(k=>{if(Object.keys(k.kids).length)open.add(k.key);w(k)});w(build(shown))}render()};
+$('prev').onclick=()=>{mon=new Date(mon.getFullYear(),mon.getMonth()-1,1);calendar()};
+$('next').onclick=()=>{mon=new Date(mon.getFullYear(),mon.getMonth()+1,1);calendar()};
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=new Date(mon.getFullYear(),mon.getMonth(),+b.dataset.d);if(S.range==='0')S.range='1';render()}};
+$('top').onclick=e=>{const b=e.target.closest('button');if(b){S.q=$('q').value=S.q===b.dataset.site?'':b.dataset.site;render()}};
+$('list').onclick=e=>{const o=e.target.closest('[data-open]'),x=e.target.closest('[data-del]');
+ if(o){const k=o.dataset.open;open.has(k)?open.delete(k):open.add(k);render();document.querySelector(`[data-open="${CSS.escape(k)}"]`)?.focus()}
+ if(x){const gone=new Set(nodes[x.dataset.del]);last=V;V=V.filter(v=>!gone.has(v));$('msg').textContent=gone.size===1?'1 Besuch gelöscht':gone.size+' Besuche gelöscht';$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,8000);render()}};
+$('undo').onclick=()=>{if(last)V=last;last=null;$('toast').hidden=true;render()};
+render();
+}
+</script></body></html>
