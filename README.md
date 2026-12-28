@@ -2,7 +2,15 @@
 
 # Tachyon
 
-Ein schlichter Browserverlauf für Chrome und Edge, der besuchte Unterseiten als Baum zeigt. Keine Konten, keine Netzwerkzugriffe.
+Tachyon ersetzt die Verlaufsseite von Chrome und Edge. Statt einer endlosen Liste siehst du jede Website als
+aufklappbaren Baum mit ihren besuchten Unterseiten.
+
+- **Langzeitarchiv:** Der Browser vergisst Besuche nach rund 90 Tagen, Tachyon bewahrt sie ab der Installation weiter auf.
+- **Schnell finden:** Suche, Kalender, Zeiträume und eine Zeitliste
+- **SFW-Filter:** Blendet pornografische Seiten mit einem Klick aus, die Filterliste ist anpassbar.
+- **Vier Skins:** Klassisch, Schwebend, Zettel und Fokus, jeweils hell und dunkel
+- **Privat:** Alles bleibt lokal in deinem Browserprofil. Kein Konto, keine Netzwerkzugriffe.
+- **Open Source** unter der [MIT-Lizenz](LICENSE)
 
 ## Installieren (Chrome, Edge)
 
@@ -46,5 +54,3 @@ Verlauf und bewahrt ihn ab dann unbegrenzt auf, nur lokal in diesem Browserprofi
 `node --test tests/` prüft Baumlogik und SFW-Erkennung. `demo/index.html` ist der ursprüngliche Entwurf mit Beispieldaten.
 
 Schriften Outfit, Geist und Schibsted Grotesk: SIL Open Font License (siehe `fonts/`).
-
-Tachyon steht unter der [MIT-Lizenz](LICENSE).
