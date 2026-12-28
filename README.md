@@ -1,4 +1,4 @@
-# Verlaufzettel
+# Tachyon
 
 Ein schlichter Browserverlauf für Chrome und Edge, der besuchte Unterseiten als Baum zeigt.
 

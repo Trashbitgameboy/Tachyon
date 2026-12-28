@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Verlaufzettel</title>
+<title>Tachyon</title>
 <meta name="claude:search" content="Klickbare Vorschau eines Browser-Add-ons für den Chrome-Verlauf, mit Beispieldaten. Besuchte Websites erscheinen als aufklappbarer Baum aus Pfaden und Unterseiten, alternativ als Zeitliste. Mit Kalender, Suche, Zeitraum, Sortierung, Löschen und Rückgängig. Ähnlich wie Better History.">
 <style>
 /* Farben, Schrift und Schaltflächen folgen dem Grunddesign von Tabzettel. */
@@ -57,7 +57,7 @@ mark{background:var(--selected);color:inherit;text-decoration:underline;text-und
 @media(max-width:640px){body{display:block}.in{position:static}#sites{display:none}section{padding-inline:8px}.kids{margin-left:6px;padding-left:4px}.dom .kids .t{display:none}.seg button,.cal button,.mon button,.del,select{min-height:42px}#q{font-size:16px;height:44px}}
 @media(prefers-reduced-motion:reduce){.arr{transition:none}}
 </style></head><body>
-<aside><div class="in"><h1>Verlaufzettel</h1><input id="q" type="search" placeholder="Suchen …" aria-label="Titel, Pfad oder Website suchen">
+<aside><div class="in"><h1>Tachyon</h1><input id="q" type="search" placeholder="Suchen …" aria-label="Titel, Pfad oder Website suchen">
 <div class="mon"><button id="prev" aria-label="Voriger Monat">‹</button><span id="mon"></span><button id="next" aria-label="Nächster Monat">›</button></div>
 <div class="cal" id="cal"></div>
 <p class="old" id="old"></p>
