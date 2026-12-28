@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Verlauf</title>
+<title data-i18n="pageTitle">Verlauf</title>
 <link rel="icon" href="icons/icon-32.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="skins.css">
@@ -11,47 +11,81 @@
 <body>
 <aside><div class="in">
   <h1>Tachyon</h1>
-  <input id="q" type="search" placeholder="Suchen …" aria-label="Titel, Pfad oder Website suchen" autofocus>
-  <div class="mon"><button id="prev" aria-label="Voriger Monat">‹</button><span id="mon"></span><button id="next" aria-label="Nächster Monat">›</button></div>
-  <div class="cal" id="cal"></div>
+  <input id="q" type="search" placeholder="Suchen …" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="searchAria" data-i18n-title="searchHint" autofocus>
+  <div class="mon"><button id="prev" data-i18n-aria="prevMonth">‹</button><span id="mon"></span><button id="next" data-i18n-aria="nextMonth">›</button></div>
+  <div class="cal" id="cal" data-i18n-title="calHint"></div>
   <p class="old" id="old"></p>
-  <div id="sites"><h2>Meistbesucht im Zeitraum</h2><div id="top"></div></div>
+  <div id="sites"><h2 data-i18n="topSites">Meistbesucht im Zeitraum</h2><div id="top"></div></div>
 </div></aside>
 <section>
   <div class="bar">
-    <div class="seg" id="mode"><button data-v="tree">Tree</button><button data-v="time">Zeitliste</button></div>
-    <div class="seg" id="range"><button data-v="1">Tag</button><button data-v="7">7 Tage</button><button data-v="30">30 Tage</button><button data-v="0">Alles</button></div>
-    <select id="sort" aria-label="Sortierung"><option value="last">Zuletzt besucht</option><option value="count">Meistbesucht</option><option value="name">A bis Z</option></select>
+    <div class="seg" id="mode"><button data-v="tree" data-i18n="modeTree">Tree</button><button data-v="time" data-i18n="modeTime">Zeitliste</button></div>
+    <div class="seg" id="range"><button data-v="1" data-i18n="rangeDay">Tag</button><button data-v="7" data-i18n="range7">7 Tage</button><button data-v="30" data-i18n="range30">30 Tage</button><button data-v="0" data-i18n="rangeAll">Alles</button></div>
+    <select id="sort" data-i18n-aria="sortAria"><option value="last" data-i18n="sortLast">Zuletzt besucht</option><option value="count" data-i18n="sortCount">Meistbesucht</option><option value="name" data-i18n="sortName">A bis Z</option></select>
     <button id="safe"></button>
     <button id="all"></button>
-    <button id="more" popovertarget="menu" aria-label="Weitere Aktionen">⋯</button>
-    <button id="gear" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.6 1.7 1 2.5-.9 1.7 3-2 1.7v2l2 1.7-1.7 3-2.5-.9-1.7 1-.5 2.6h-3.4l-.5-2.6-1.7-1-2.5.9-1.7-3 2-1.7v-2l-2-1.7 1.7-3 2.5.9 1.7-1z"/><circle cx="12" cy="11.4" r="2.8"/></svg></button>
+    <button id="more" popovertarget="menu" data-i18n-aria="moreActions">⋯</button>
+    <button id="gear" data-i18n-aria="settingsTitle" data-i18n-title="settingsTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.6 1.7 1 2.5-.9 1.7 3-2 1.7v2l2 1.7-1.7 3-2.5-.9-1.7 1-.5 2.6h-3.4l-.5-2.6-1.7-1-2.5.9-1.7-3 2-1.7v-2l-2-1.7 1.7-3 2.5.9 1.7-1z"/><circle cx="12" cy="11.4" r="2.8"/></svg></button>
   </div>
   <div id="menu" popover>
-    <button data-do="csv">Angezeigte als CSV exportieren</button>
-    <button data-do="json">Angezeigte als JSON exportieren</button>
-    <button data-do="delete">Angezeigte löschen …</button>
+    <button data-do="csv" data-i18n="exportCsv">Angezeigte als CSV exportieren</button>
+    <button data-do="json" data-i18n="exportJson">Angezeigte als JSON exportieren</button>
+    <button data-do="delete" data-i18n="deleteShown">Angezeigte löschen …</button>
   </div>
   <div class="sum"><strong id="head"></strong><span id="count"></span></div>
   <div id="list"></div>
 </section>
 <dialog id="settings" aria-labelledby="settings-title">
-  <div class="head"><strong id="settings-title">Einstellungen</strong><button id="close" aria-label="Schließen">×</button></div>
-  <h2>Skin</h2>
-  <div id="skins" role="group" aria-label="Skin"></div>
+  <div class="head"><strong id="settings-title" data-i18n="settingsTitle">Einstellungen</strong><button id="close" data-i18n-aria="close">×</button></div>
+  <h2 data-i18n="skinHeading">Skin</h2>
+  <div id="skins" role="group" data-i18n-aria="skinHeading"></div>
+  <h2 data-i18n="themeHeading">Darstellung</h2>
+  <div class="seg" id="themes" role="group" data-i18n-aria="themeHeading">
+    <button data-theme="system" data-i18n="themeSystem">System</button>
+    <button data-theme="light" data-i18n="themeLight">Hell</button>
+    <button data-theme="dark" data-i18n="themeDark">Dunkel</button>
+  </div>
+  <h2 data-i18n="treeHeading">Baum</h2>
+  <div class="checks">
+    <label class="chk"><input type="checkbox" id="opt-subdomains"><span data-i18n="optSubdomains">Subdomains unter der Hauptdomain bündeln</span></label>
+    <label class="chk"><input type="checkbox" id="opt-tracking"><span data-i18n="optTracking">Tracking-Parameter in Adressen ausblenden (utm, fbclid, gclid …)</span></label>
+  </div>
+  <h2 data-i18n="archiveHeading">Archiv &amp; Backup</h2>
+  <p id="archive-stats"></p>
+  <div class="row-opt">
+    <label for="retention" data-i18n="retentionLabel">Aufbewahrung</label>
+    <select id="retention">
+      <option value="0" data-i18n="retentionUnlimited">Unbegrenzt</option>
+      <option value="365" data-i18n="retention1y">1 Jahr</option>
+      <option value="730" data-i18n="retention2y">2 Jahre</option>
+      <option value="1825" data-i18n="retention5y">5 Jahre</option>
+    </select>
+  </div>
+  <div class="btn-row">
+    <button id="backup-export" class="btn-outline" data-i18n="backupExport">Gesamtes Archiv sichern (JSON)</button>
+    <button id="backup-import" class="btn-outline" data-i18n="backupImport">JSON-Backup importieren</button>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </div>
+  <details id="ignore">
+    <summary data-i18n="ignoreSummary">Ignorier-Liste bearbeiten (Rauschen ausblenden)</summary>
+    <p data-i18n="ignoreIntro">Ein Eintrag je Zeile (z. B. localhost oder accounts.google.com). Passende Seiten werden ausgeblendet.</p>
+    <textarea id="list-ignore" rows="5" spellcheck="false"></textarea>
+    <label class="chk"><input type="checkbox" id="ignore-skip"><span data-i18n="ignoreSkipRecord">Diese Seiten künftig auch nicht mehr ins Archiv aufnehmen</span></label>
+  </details>
   <details id="filter">
-    <summary>SFW-Filterliste bearbeiten</summary>
-    <p>Ein Eintrag je Zeile. Im SFW-Modus verschwindet, was auf eine der Listen passt.</p>
-    <label for="list-terms">Begriffe</label>
+    <summary data-i18n="sfwSummary">SFW-Filterliste bearbeiten</summary>
+    <p data-i18n="sfwIntro">Ein Eintrag je Zeile. Im SFW-Modus verschwindet, was auf eine der Listen passt.</p>
+    <label for="list-terms" data-i18n="sfwTermsLabel">Begriffe</label>
     <textarea id="list-terms" rows="6" spellcheck="false"></textarea>
-    <p>Gesucht wird in Adresse und Titel. Begriffe mit bis zu drei Zeichen zählen nur als eigener Teil des Website-Namens, etwa „sex“ in sex.com, nicht in essex.ac.uk.</p>
-    <label for="list-sites">Websites und Adressen</label>
+    <p data-i18n="sfwTermsHint">Gesucht wird in Adresse und Titel. Begriffe mit bis zu drei Zeichen zählen nur als eigener Teil des Website-Namens, etwa „sex“ in sex.com, nicht in essex.ac.uk.</p>
+    <label for="list-sites" data-i18n="sfwSitesLabel">Websites und Adressen</label>
     <textarea id="list-sites" rows="8" spellcheck="false"></textarea>
-    <p>Etwa example.com oder example.com/bereich, jeweils mit allen Unterseiten. Eine Endung wie „xxx“ gilt für alle Websites darauf.</p>
-    <button id="preset">Vorgaben wiederherstellen</button>
+    <p data-i18n="sfwSitesHint">Etwa example.com oder example.com/bereich, jeweils mit allen Unterseiten. Eine Endung wie „xxx“ gilt für alle Websites darauf.</p>
+    <button id="preset" class="btn-outline" data-i18n="presetReset">Vorgaben wiederherstellen</button>
   </details>
 </dialog>
-<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Rückgängig</button></div>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo" data-i18n="undo">Rückgängig</button></div>
+<script src="i18n.js"></script>
 <script src="db.js"></script>
 <script src="tree.js"></script>
 <script src="safe.js"></script>

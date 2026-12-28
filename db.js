@@ -27,9 +27,25 @@ const DB = (() => {
     async range(from = 0, to = Infinity) {
       return get((await store("visits")).getAll(IDBKeyRange.bound([from], [to], false, true)));
     },
+    async keysInRange(from = 0, to = Infinity) {
+      return get((await store("visits")).getAllKeys(IDBKeyRange.bound([from], [to], false, true)));
+    },
     async first() {
       const cursor = await get((await store("visits")).openKeyCursor());
       return cursor ? cursor.key[0] : null;
+    },
+    async count() {
+      return get((await store("visits")).count());
+    },
+    // Entfernt alle Besuche älter als cutoff (t < cutoff)
+    async pruneBefore(cutoff) {
+      const s = await store("visits", "readwrite");
+      const end = done(s.transaction);
+      const range = IDBKeyRange.upperBound([cutoff], true);
+      const count = await get(s.count(range));
+      if (count) s.delete(range);
+      await end;
+      return count;
     },
     // Speichert neue Besuche und nachgereichte Titel. Liefert die Zahl der Änderungen.
     async save(visits) {

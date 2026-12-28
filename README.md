@@ -22,31 +22,33 @@ aufklappbaren Baum mit ihren besuchten Unterseiten.
 Danach öffnet sich Tachyon über den Verlauf des Browsers oder über das Symbol in der Browser-Leiste.
 Nach einer Änderung am Code: auf der Erweiterungsseite bei Tachyon auf **Neu laden** klicken.
 
-## Funktionen (1.0.0)
+## Funktionen (1.1.0)
 
 - Besuche je Website als aufklappbarer Baum aus Pfaden und Unterseiten, alternativ als Zeitliste
+- Optional: Subdomains unter ihrer Hauptdomain bündeln und Tracking-Parameter (`utm_*`, `fbclid`, `gclid` …) ausblenden
+- Einzelne Besuchszeiten mehrfach besuchter Seiten per Klick auf die Anzahl aufklappen
+- Ganze Zweige mit einem Klick (`↗`) in neuen Tabs öffnen
 - Website-Icons aus dem lokalen Speicher des Browsers
-- Kalender und Zeiträume: Tag, 7 Tage, 30 Tage, Alles
-- Suche in Titel, Pfad und Website
+- Kalender mit Aktivitäts-Heatmap, Zeiträumen (Tag, 7 Tage, 30 Tage, Alles) und freiem Von–Bis-Bereich per Shift-Klick
+- Mehrwort-Suche in Titel, Pfad und Website inkl. `"exakter Phrase"`, `-ausschluss`, `site:domain` und `title:wort`
+- Omnibox-Suche direkt aus der Adressleiste mit `tachyon <suchbegriff>` über das gesamte Langzeitarchiv
 - Sortierung nach letztem Besuch, Häufigkeit oder Name
 - Einzelne Besuche, Pfade oder ganze Websites im gewählten Zeitraum löschen, 7 Sekunden lang mit **Rückgängig**
-- Umschalter **SFW / NSFW** (Safe / Not Safe for Work): Der Button nennt den aktiven Zustand. SFW blendet
-  pornografische Seiten in Liste, Suche, Meistbesucht und Export aus.
-  Erkannt werden sie lokal an Adresse und Titel, daher nicht lückenlos. Gelöscht wird dabei nichts.
-- Einstellungen (Zahnrad): Begriffe und Adressen der SFW-Filterliste bearbeiten, Skin wählen (Klassisch, Schwebend, Zettel, Fokus)
-- Export der angezeigten Besuche als CSV oder JSON (Menü ⋯)
-- Hell und Dunkel nach Systemeinstellung
+- Umschalter **SFW / NSFW** (Safe / Not Safe for Work) sowie frei bearbeitbare **Ignorier-Liste** (optional auch fürs Archiv)
+- Einstellungen (Zahnrad): Skins (Klassisch, Schwebend, Zettel, Fokus), Darstellung (System, Hell, Dunkel), Baum-Optionen, Archiv-Info & Aufbewahrungsdauer, Komplett-Backup & JSON-Import, Ignorier- und SFW-Filterliste
+- Export der angezeigten Besuche als CSV oder JSON (Menü ⋯) sowie Komplett-Sicherung und Wiederherstellung als JSON
+- Deutsch und Englisch (`_locales/`)
 
 ## Archiv
 
 Chrome und Edge vergessen Besuche nach rund 90 Tagen. Tachyon übernimmt bei der Installation den vorhandenen
-Verlauf und bewahrt ihn ab dann unbegrenzt auf, nur lokal in diesem Browserprofil.
+Verlauf und bewahrt ihn ab dann lokal in diesem Browserprofil auf (auf Wunsch unbegrenzt oder für 1, 2 oder 5 Jahre).
 
 - Was in Tachyon gelöscht wird, verschwindet auch aus dem Browserverlauf.
 - Wird der gesamte Browserverlauf gelöscht, leert sich auch das Archiv.
 - Werden im Browser einzelne Besuche gelöscht, entfernt Tachyon sie ebenfalls, sofern sie jünger als 80 Tage sind.
   Ältere bleiben im Archiv, weil sie sich nicht vom normalen Vergessen des Browsers unterscheiden lassen.
-- Wird die Erweiterung entfernt, ist das Archiv weg: vorher exportieren. Einen Import gibt es noch nicht.
+- Vor einem Profilwechsel oder Entfernen der Erweiterung lässt sich das gesamte Archiv in den Einstellungen als JSON sichern und später wieder importieren.
 
 ## Entwicklung
 
