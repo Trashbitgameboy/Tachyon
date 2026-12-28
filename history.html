@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verlauf</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside><div class="in">
+  <h1>Tachyon</h1>
+  <input id="q" type="search" placeholder="Suchen …" aria-label="Titel, Pfad oder Website suchen" autofocus>
+  <div class="mon"><button id="prev" aria-label="Voriger Monat">‹</button><span id="mon"></span><button id="next" aria-label="Nächster Monat">›</button></div>
+  <div class="cal" id="cal"></div>
+  <p class="old" id="old"></p>
+  <div id="sites"><h2>Meistbesucht im Zeitraum</h2><div id="top"></div></div>
+</div></aside>
+<section>
+  <div class="bar">
+    <div class="seg" id="mode"><button data-v="tree">Baum</button><button data-v="time">Zeitliste</button></div>
+    <div class="seg" id="range"><button data-v="1">Tag</button><button data-v="7">7 Tage</button><button data-v="30">30 Tage</button><button data-v="0">Alles</button></div>
+    <select id="sort" aria-label="Sortierung"><option value="last">Zuletzt besucht</option><option value="count">Meistbesucht</option><option value="name">A bis Z</option></select>
+    <button id="all"></button>
+    <button id="more" popovertarget="menu" aria-label="Weitere Aktionen">⋯</button>
+  </div>
+  <div id="menu" popover>
+    <button data-do="csv">Angezeigte als CSV exportieren</button>
+    <button data-do="json">Angezeigte als JSON exportieren</button>
+    <button data-do="delete">Angezeigte löschen …</button>
+  </div>
+  <div class="sum"><strong id="head"></strong><span id="count"></span></div>
+  <div id="list"></div>
+</section>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Rückgängig</button></div>
+<script src="db.js"></script>
+<script src="tree.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
