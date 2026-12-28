@@ -43,7 +43,7 @@ jobs:
             exit 0
           fi
           zip="tachyon-$version.zip"
-          git archive --format=zip --prefix=tachyon/ -o "$zip" "refs/tags/$TAG"
+          python3 scripts/pack.py "$zip"
           notes=".github/release-notes/$TAG.md"
           if [ -f "$notes" ]; then args=(--notes-file "$notes"); else args=(--generate-notes); fi
           gh release create "$TAG" "$zip" --verify-tag --title "Tachyon $version" "${args[@]}"
